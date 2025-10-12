@@ -7,9 +7,9 @@ import yaml
 import os
 import json
 from pathlib import Path
-from src.data_generation.static_entities import generate_products, generate_warehouses, generate_suppliers
-from src.data_generation.data_schema import *
-from src.data_generation.generator_utils import random_datetime
+from .static_entities import generate_products, generate_warehouses, generate_suppliers
+from .data_schema import *
+from .generator_utils import random_datetime
 from datetime import datetime, timedelta
 import random
 
