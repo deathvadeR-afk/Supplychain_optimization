@@ -16,8 +16,9 @@ EVENT_TYPES = [
     ("delivery-events", "delivery_events.json")
 ]
 
-# Adjust the data directory path to be relative to the project root
-DATA_DIR = os.path.join("..", "..", "data", "raw")
+# Use absolute path for data directory
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(CURRENT_DIR, "..", "..", "data", "raw")
 
 def produce_events(topic, source_file, sleep_time=0.01, sample_size=10000):
     producer = KafkaProducer(
@@ -27,6 +28,8 @@ def produce_events(topic, source_file, sleep_time=0.01, sample_size=10000):
     print(f"Producing events from {source_file} to Kafka topic '{topic}'...")
 
     file_path = os.path.join(DATA_DIR, source_file)
+    # Normalize the path
+    file_path = os.path.normpath(file_path)
     print(f"Looking for file at: {file_path}")
     
     with open(file_path, "r") as f:
