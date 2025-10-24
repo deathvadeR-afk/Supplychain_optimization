@@ -1,0 +1,105 @@
+# Supply Chain Optimization Configuration
+
+project:
+  name: "supply-chain-optimization"
+  version: "1.0.0"
+  description: "Real-Time Inventory and Supply Chain Optimization System"
+
+data_generation:
+  num_products: 10000
+  num_warehouses: 20
+  num_suppliers: 500
+  historical_days: 730
+  transactions_per_minute: 100
+  
+products:
+  categories:
+    - electronics
+    - clothing
+    - groceries
+    - home_goods
+    - sports
+    - toys
+    - beauty
+    - automotive
+  
+warehouses:
+  locations:
+    - city: "New York"
+      state: "NY"
+      capacity: 50000
+    - city: "Los Angeles"
+      state: "CA"
+      capacity: 45000
+    - city: "Chicago"
+      state: "IL"
+      capacity: 40000
+    - city: "Houston"
+      state: "TX"
+      capacity: 35000
+    - city: "Phoenix"
+      state: "AZ"
+      capacity: 30000
+
+kafka:
+  topics:
+    sales_transactions:
+      name: "sales-transactions"
+      partitions: 6
+      replication_factor: 1
+      retention_ms: 604800000  # 7 days
+    inventory_movements:
+      name: "inventory-movements"
+      partitions: 6
+      replication_factor: 1
+      retention_ms: 604800000
+    supplier_updates:
+      name: "supplier-updates"
+      partitions: 3
+      replication_factor: 1
+      retention_ms: 604800000
+    iot_sensor_data:
+      name: "iot-sensor-data"
+      partitions: 6
+      replication_factor: 1
+      retention_ms: 259200000  # 3 days
+    delivery_tracking:
+      name: "delivery-tracking"
+      partitions: 3
+      replication_factor: 1
+      retention_ms: 604800000
+
+spark:
+  streaming:
+    checkpoint_location: "/tmp/spark-checkpoints"
+    trigger_interval: "30 seconds"
+    watermark_duration: "10 minutes"
+  batch:
+    shuffle_partitions: 200
+    
+forecasting:
+  models:
+    - arima
+    - random_forest
+  horizon_days: 30
+  confidence_level: 0.95
+  min_historical_days: 180
+  retraining_frequency: "weekly"
+  
+inventory:
+  service_level: 0.95
+  safety_stock_z_score: 1.645
+  reorder_point_buffer_days: 3
+  
+alerts:
+  low_stock_threshold: 0.2  # 20% of reorder point
+  high_demand_spike_std: 3  # 3 standard deviations
+  forecast_accuracy_threshold: 0.9  # MAPE < 10%
+  
+data_quality:
+  enabled: true
+  validation_checkpoints:
+    - ingestion
+    - transformation
+    - ml_output
+  alert_on_failure: true

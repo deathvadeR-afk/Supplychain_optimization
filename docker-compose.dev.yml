@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # Development environment
+  supplychain-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: supplychain_dev
+    environment:
+      - PYTHONPATH=/app
+      - CONFIG_PATH=/app/config/config.yaml
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=supply_chain
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    ports:
+      - "8000:8000"  # API
+      - "8080:8080"  # Airflow
+      - "4040:4040"  # Spark UI
+    depends_on:
+      - postgres
+      - kafka
+    command: bash -c "while true; do sleep 30; done"  # Keep container running
+
+  # PostgreSQL database
+  postgres:
+    image: postgres:15
+    container_name: supplychain_pg_dev
+    environment:
+      POSTGRES_DB: supply_chain
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+
+  # Zookeeper for Kafka
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: supplychain_zk_dev
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  # Kafka
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: supplychain_kafka_dev
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: "zookeeper:2181"
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+
+  # Redis for Airflow
+  redis:
+    image: redis:7-alpine
+    container_name: supplychain_redis_dev
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data_dev:
